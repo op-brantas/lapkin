@@ -114,3 +114,34 @@ export async function getTugasAktif(idPetugas) {
     .neq('status_pengerjaan', 'selesai');
   return { data: data || [], error };
 }
+
+// ------------------------------------------------------------
+// DASHBOARD (gabungan laporan sendiri + kelompok)
+// ------------------------------------------------------------
+export async function getDashboardData(idPetugas) {
+  const [ownResult, teamResult, tugasResult] = await Promise.all([
+    getLaporanByPetugas(idPetugas),
+    getLaporanKelompok(idPetugas),
+    getTugasAktif(idPetugas),
+  ]);
+
+  // Kalau salah satu error fatal, kembalikan error
+  if (ownResult.error) return { reports: [], tugasCount: 0, error: ownResult.error };
+
+  const combinedMap = new Map();
+  (ownResult.data || []).forEach(r => combinedMap.set(r.id, r));
+  (teamResult.data || []).forEach(p => {
+    if (p.laporan) combinedMap.set(p.laporan.id, p.laporan);
+  });
+
+  const reports = Array.from(combinedMap.values()).sort((a, b) =>
+    new Date(b.created_at || b.tanggal) - new Date(a.created_at || a.tanggal)
+  );
+
+  return {
+    reports,
+    tugasCount: (tugasResult.data || []).length,
+    error: null,
+  };
+}
+
