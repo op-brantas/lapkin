@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Kelola Pegawai - BBWS Brantas</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0B3B60">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pupr: {
+              navy: '#0B1120',
+              deep: '#1E3A8A',
+              blue: '#1D4ED8',
+              gold: '#F59E0B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Design System (setelah Tailwind) -->
+  <link rel="stylesheet" href="assets/css/design-system.css">
+
+  <style>
+    /* Style khusus halaman ini saja */
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--pupr-blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    .form-input:disabled,
+    .form-input[readonly] {
+      background: #F1F5F9;
+      color: var(--text-sec);
+      cursor: not-allowed;
+    }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .form-label .req { color: var(--danger); margin-left: 2px; }
+
+    .table-row-hover:hover { background: #F8FAFC; }
+
+    /* Role badge colors */
+    .role-admin        { background: #F3E8FF; color: #7E22CE; }
+    .role-pimpinan     { background: #DBEAFE; color: #1D4ED8; }
+    .role-staf_pengamat{ background: #FEF3C7; color: #B45309; }
+    .role-ppa          { background: #D1FAE5; color: #047857; }
+    .role-pekarya      { background: #E0E7FF; color: #4338CA; }
+    .role-default      { background: #F1F5F9; color: #475569; }
+
+    @media (max-width: 640px) {
+      .desktop-only { display: none !important; }
+    }
+    @media (min-width: 641px) {
+      .mobile-only { display: none !important; }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase.js"></script>
+</head>
+
+<body class="font-sans antialiased h-screen overflow-y-auto hide-scrollbar pb-24">
+
+  <!-- HEADER -->
+  <div class="sticky top-0 z-40 w-full px-4 pt-4 pb-2 bg-gradient-to-b from-[#EEF2F6] to-transparent">
+    <div class="max-w-6xl mx-auto glass-panel px-3 py-2.5 rounded-2xl flex items-center justify-between">
+      <button type="button" id="btnBack" class="flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-pupr-blue transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Kembali
+      </button>
+      <span class="text-xs font-extrabold text-pupr-blue uppercase tracking-widest">Menu Admin</span>
+      <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER TITLE -->
+  <header class="px-6 pt-4 pb-4">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold text-pupr-blue tracking-tight">Kelola Pegawai</h1>
+        <p class="text-sm font-semibold text-slate-500 mt-1">
+          Manajemen data akun PPA, Pekarya, Staf Pengamat.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Cari nama atau ID..."
+            class="w-full md:w-64 pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold focus:outline-none focus:border-pupr-blue shadow-sm"
+            autocomplete="off"
+          >
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <button type="button" id="btnTambah" class="px-4 py-2.5 rounded-xl bg-pupr-blue hover:bg-pupr-deep text-white text-sm font-bold shadow-lg shadow-pupr-blue/30 transition flex items-center gap-2 whitespace-nowrap active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Tambah
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABLE -->
+  <main class="px-6 max-w-6xl mx-auto space-y-6">
+    <div class="glass-panel rounded-3xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/50 border-b border-slate-100 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+              <th class="px-6 py-4">ID Petugas</th>
+              <th class="px-6 py-4">Nama Lengkap</th>
+              <th class="px-6 py-4">Role & Status</th>
+              <th class="px-6 py-4 desktop-only">Daerah Irigasi</th>
+              <th class="px-6 py-4 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- diisi oleh JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL TAMBAH/EDIT -->
+  <div id="modalPegawai" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
+
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-white shrink-0">
+        <div>
+          <h3 class="text-[10px] font-extrabold text-pupr-blue uppercase tracking-widest mb-0.5">
+            Formulir Admin
+          </h3>
+          <h2 id="modalTitle" class="text-xl font-extrabold text-slate-900">
+            Tambah Pegawai Baru
+          </h2>
+        </div>
+        <button type="button" id="btnCloseModal" class="text-slate-400 hover:text-red-500 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="formPegawai" class="p-6 overflow-y-auto space-y-4 hide-scrollbar">
+        <input type="hidden" id="isEdit" value="false">
+        <input type="hidden" id="oldId" value="">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inpIdPetugas" class="form-label">ID Petugas <span class="req">*</span></label>
+            <input type="text" id="inpIdPetugas" required placeholder="OPI-PPA-99" class="form-input" autocomplete="off">
+            <p id="errIdPetugas" class="hidden text-[11px] text-red-600 font-semibold mt-1"></p>
+          </div>
+          <div>
+            <label for="inpNama" class="form-label">Nama Lengkap <span class="req">*</span></label>
+            <input type="text" id="inpNama" required placeholder="Nama sesuai SK" class="form-input" autocomplete="off">
+            <p id="errNama" class="hidden text-[11px] text-red-600 font-semibold mt-1"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inpRole" class="form-label">Role <span class="req">*</span></label>
+            <select id="inpRole" required class="form-input">
+              <option value="ppa">PPA</option>
+              <option value="pekarya">Pekarya</option>
+              <option value="staf_pengamat">Staf Pengamat</option>
+              <option value="pimpinan">Pimpinan</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label for="inpDI" class="form-label">Daerah Irigasi <span class="req">*</span></label>
+            <select id="inpDI" required class="form-input">
+              <!-- diisi oleh JS dari config -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inpJabatan" class="form-label">Jabatan Teks <span class="req">*</span></label>
+            <input type="text" id="inpJabatan" required placeholder="Contoh: PPA / Staf Pengamat" class="form-input">
+          </div>
+          <div>
+            <label for="inpNoHp" class="form-label">No. HP</label>
+            <input type="tel" id="inpNoHp" placeholder="08xxxxxxxxxx" class="form-input" autocomplete="tel">
+            <p id="errNoHp" class="hidden text-[11px] text-red-600 font-semibold mt-1"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inpWilayah" class="form-label">Wilayah / KorSDA</label>
+            <input type="text" id="inpWilayah" placeholder="Contoh: KorSDA Brantas" class="form-input">
+          </div>
+          <div>
+            <label for="inpKejuron" class="form-label">Kejuron</label>
+            <input type="text" id="inpKejuron" placeholder="Nama Kejuron" class="form-input">
+          </div>
+        </div>
+
+        <div>
+          <label for="inpPintuRuas" class="form-label">Pintu / Ruas</label>
+          <input type="text" id="inpPintuRuas" placeholder="Contoh: Pintu Air B.Kr.4" class="form-input">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inpFotoPegawai" class="form-label">Link Foto Pegawai</label>
+            <input type="url" id="inpFotoPegawai" placeholder="https://lh3.google..." class="form-input">
+            <p id="errFotoPegawai" class="hidden text-[11px] text-red-600 font-semibold mt-1"></p>
+          </div>
+          <div>
+            <label for="inpFotoApps" class="form-label">Link Foto Apps</label>
+            <input type="url" id="inpFotoApps" placeholder="https://lh3.google..." class="form-input">
+            <p id="errFotoApps" class="hidden text-[11px] text-red-600 font-semibold mt-1"></p>
+          </div>
+        </div>
+
+        <!-- Info Akun Login -->
+        <div id="passwordWrapper" class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+          <label class="block text-xs font-bold text-amber-800 mb-1.5">Informasi Akun Login</label>
+          <p class="text-[11px] text-amber-700 font-medium leading-relaxed">
+            Untuk membuat akun login (Auth), jalankan fungsi <b>tambahPegawaiBaruManual</b> di GAS.
+            Form ini hanya menyimpan profil ke tabel <code>users</code>.
+          </p>
+        </div>
+
+        <!-- Submit -->
+        <div class="pt-4 flex gap-3 sticky bottom-0 bg-white pb-2">
+          <button type="button" id="btnCancel" class="px-5 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm hover:bg-slate-200 transition">
+            Batal
+          </button>
+          <button type="submit" id="btnSubmit" class="flex-1 py-3 rounded-xl bg-pupr-blue hover:bg-pupr-deep text-white font-extrabold text-sm shadow-md transition disabled:opacity-50">
+            Simpan Data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCRIPT UTAMA
+       ============================================================ -->
+  <script type="module">
+    import { requireAdmin } from './assets/js/guard.js';
+    import { getPegawaiList, createPegawai, updatePegawai, deletePegawai } from './assets/js/api.js';
+    import { toast, confirmDialog, setLoading, skeleton, emptyState, errorState } from './assets/js/ui.js';
+    import { escapeHtml, debounce } from './assets/js/format.js';
+    import { DAFTAR_DI, ROLE_LABELS, PATHS, COLUMNS } from './assets/js/config.js';
+
+    // ---------- STATE ----------
+    let allPegawai = [];
+    let filteredPegawai = [];
+    let currentProfile = null;
+
+    // ---------- DOM CACHE ----------
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      tableBody: $('tableBody'),
+      searchInput: $('searchInput'),
+      btnTambah: $('btnTambah'),
+      btnBack: $('btnBack'),
+      modal: $('modalPegawai'),
+      modalTitle: $('modalTitle'),
+      btnCloseModal: $('btnCloseModal'),
+      btnCancel: $('btnCancel'),
+      form: $('formPegawai'),
+      btnSubmit: $('btnSubmit'),
+      isEdit: $('isEdit'),
+      oldId: $('oldId'),
+      inpIdPetugas: $('inpIdPetugas'),
+      inpNama: $('inpNama'),
+      inpRole: $('inpRole'),
+      inpDI: $('inpDI'),
+      inpJabatan: $('inpJabatan'),
+      inpNoHp: $('inpNoHp'),
+      inpWilayah: $('inpWilayah'),
+      inpKejuron: $('inpKejuron'),
+      inpPintuRuas: $('inpPintuRuas'),
+      inpFotoPegawai: $('inpFotoPegawai'),
+      inpFotoApps: $('inpFotoApps'),
+      passwordWrapper: $('passwordWrapper'),
+    };
+
+    // ---------- INIT ----------
+    (async function init() {
+      // 1. Auth guard
+      currentProfile = await requireAdmin();
+      if (!currentProfile) return;
+
+      // 2. Isi dropdown D.I dari config
+      els.inpDI.innerHTML = DAFTAR_DI
+        .map(di => `<option value="${escapeHtml(di)}">${escapeHtml(di)}</option>`)
+        .join('');
+
+      // 3. Bind events
+      bindEvents();
+
+      // 4. Load data
+      await loadPegawai();
+    })();
+
+    // ---------- EVENTS ----------
+    function bindEvents() {
+      els.btnBack.addEventListener('click', () => {
+        window.location.href = PATHS.profile;
+      });
+
+      els.btnTambah.addEventListener('click', openModalTambah);
+      els.btnCloseModal.addEventListener('click', closeModal);
+      els.btnCancel.addEventListener('click', closeModal);
+
+      els.form.addEventListener('submit', submitPegawai);
+
+      els.searchInput.addEventListener('input', debounce(filterPegawai, 200));
+
+      // Tutup modal saat klik backdrop
+      els.modal.addEventListener('click', (e) => {
+        if (e.target === els.modal) closeModal();
+      });
+
+      // Tutup modal dengan Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !els.modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+    }
+
+    // ---------- LOAD DATA ----------
+    async function loadPegawai() {
+      skeleton(els.tableBody, 4);
+
+      const { data, error } = await getPegawaiList();
+
+      if (error) {
+        errorState(
+          els.tableBody,
+          error.message || 'Gagal memuat data pegawai.',
+          loadPegawai
+        );
+        return;
+      }
+
+      allPegawai = data;
+      filteredPegawai = data;
+      renderTable();
+    }
+
+    // ---------- RENDER TABLE ----------
+    function renderTable() {
+      if (filteredPegawai.length === 0) {
+        emptyState(els.tableBody, {
+          icon: '👥',
+          title: allPegawai.length === 0 ? 'Belum ada pegawai' : 'Tidak ada hasil',
+          desc: allPegawai.length === 0
+            ? 'Klik tombol "Tambah" untuk menambahkan pegawai pertama.'
+            : 'Coba kata kunci pencarian lain.',
+        });
+        return;
+      }
+
+      els.tableBody.innerHTML = filteredPegawai.map(p => {
+        const role = p[COLUMNS.users.role] || 'default';
+        const roleLabel = ROLE_LABELS[role] || role;
+        const roleClass = `role-${role in ROLE_LABELS ? role : 'default'}`;
+
+        const authStatus = p[COLUMNS.users.authId]
+          ? `<span class="block text-[9px] font-bold text-emerald-600 mt-1">✓ Akun Aktif</span>`
+          : `<span class="block text-[9px] font-bold text-red-500 mt-1">⚠ Belum ada Akses Login</span>`;
+
+        const idPetugas = escapeHtml(p[COLUMNS.users.id] || '');
+        const nama = escapeHtml(p[COLUMNS.users.nama] || '-');
+        const di = escapeHtml(p[COLUMNS.users.daerahIrigasi] || '-');
+
+        return `
+          <tr class="table-row-hover transition">
+            <td class="px-6 py-4 font-mono text-xs font-bold text-slate-500">${idPetugas}</td>
+            <td class="px-6 py-4 font-bold text-slate-900">${nama}</td>
+            <td class="px-6 py-4">
+              <span class="px-2.5 py-1 rounded-lg ${roleClass} text-[10px] font-extrabold tracking-wider uppercase">
+                ${escapeHtml(roleLabel)}
+              </span>
+              ${authStatus}
+            </td>
+            <td class="px-6 py-4 font-semibold text-slate-600 desktop-only">${di}</td>
+            <td class="px-6 py-4 text-center whitespace-nowrap">
+              <button
+                type="button"
+                data-action="edit"
+                data-id="${idPetugas}"
+                class="p-2 text-pupr-blue hover:bg-blue-50 rounded-lg transition"
+                title="Edit"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-action="delete"
+                data-id="${idPetugas}"
+                data-nama="${nama}"
+                class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition"
+                title="Hapus"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Event delegation untuk tombol aksi
+      els.tableBody.querySelectorAll('[data-action="edit"]').forEach(btn => {
+        btn.addEventListener('click', () => openModalEdit(btn.dataset.id));
+      });
+      els.tableBody.querySelectorAll('[data-action="delete"]').forEach(btn => {
+        btn.addEventListener('click', () => hapusPegawai(btn.dataset.id, btn.dataset.nama));
+      });
+    }
+
+    // ---------- FILTER ----------
+    function filterPegawai() {
+      const keyword = els.searchInput.value.trim().toLowerCase();
+      if (!keyword) {
+        filteredPegawai = allPegawai;
+      } else {
+        filteredPegawai = allPegawai.filter(p => {
+          const nama = String(p[COLUMNS.users.nama] || '').toLowerCase();
+          const id = String(p[COLUMNS.users.id] || '').toLowerCase();
+          return nama.includes(keyword) || id.includes(keyword);
+        });
+      }
+      renderTable();
+    }
+
+    // ---------- MODAL: TAMBAH ----------
+    function openModalTambah() {
+      els.form.reset();
+      clearErrors();
+      els.modalTitle.textContent = 'Tambah Pegawai Baru';
+      els.isEdit.value = 'false';
+      els.oldId.value = '';
+      els.inpIdPetugas.disabled = false;
+      els.passwordWrapper.style.display = 'block';
+      showModal();
+      setTimeout(() => els.inpIdPetugas.focus(), 150);
+    }
+
+    // ---------- MODAL: EDIT ----------
+    function openModalEdit(idPetugas) {
+      const p = allPegawai.find(x => x[COLUMNS.users.id] === idPetugas);
+      if (!p) return;
+
+      clearErrors();
+      els.modalTitle.textContent = 'Edit Data Pegawai';
+      els.isEdit.value = 'true';
+      els.oldId.value = idPetugas;
+
+      els.inpIdPetugas.value = p[COLUMNS.users.id] || '';
+      els.inpIdPetugas.disabled = true;   // ID tidak boleh diubah saat edit
+      els.inpNama.value = p[COLUMNS.users.nama] || '';
+      els.inpRole.value = p[COLUMNS.users.role] || 'ppa';
+      els.inpDI.value = p[COLUMNS.users.daerahIrigasi] || DAFTAR_DI[0];
+      els.inpJabatan.value = p[COLUMNS.users.jabatan] || '';
+      els.inpNoHp.value = p[COLUMNS.users.noHp] || '';
+      els.inpWilayah.value = p[COLUMNS.users.wilayahKorsda] || '';
+      els.inpKejuron.value = p[COLUMNS.users.kejuron] || '';
+      els.inpPintuRuas.value = p[COLUMNS.users.pintuRuas] || '';
+      els.inpFotoPegawai.value = p[COLUMNS.users.fotoPegawai] || '';
+      els.inpFotoApps.value = p[COLUMNS.users.fotoApps] || '';
+
+      els.passwordWrapper.style.display = 'none';
+      showModal();
+    }
+
+    function showModal() {
+      els.modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      els.modal.classList.add('hidden');
+      clearErrors();
+    }
+
+    // ---------- VALIDASI ----------
+    function clearErrors() {
+      ['IdPetugas', 'Nama', 'NoHp', 'FotoPegawai', 'FotoApps'].forEach(f => {
+        const el = document.getElementById('err' + f);
+        if (el) {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function showError(field, msg) {
+      const el = document.getElementById('err' + field);
+      if (el) {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function validateForm() {
+      clearErrors();
+      let valid = true;
+
+      const id = els.inpIdPetugas.value.trim();
+      const nama = els.inpNama.value.trim();
+      const noHp = els.inpNoHp.value.trim();
+      const fotoPegawai = els.inpFotoPegawai.value.trim();
+      const fotoApps = els.inpFotoApps.value.trim();
+      const isEditMode = els.isEdit.value === 'true';
+
+      // ID Petugas: format alfanumerik + dash, 3-30 karakter
+      if (!id) {
+        showError('IdPetugas', 'ID Petugas wajib diisi.');
+        valid = false;
+      } else if (!/^[A-Za-z0-9-]{3,30}$/.test(id)) {
+        showError('IdPetugas', 'ID hanya boleh huruf, angka, dan dash (3-30 karakter).');
+        valid = false;
+      } else if (!isEditMode && allPegawai.some(p => p[COLUMNS.users.id] === id)) {
+        showError('IdPetugas', 'ID Petugas sudah dipakai. Gunakan ID lain.');
+        valid = false;
+      }
+
+      // Nama: minimal 3 karakter
+      if (!nama) {
+        showError('Nama', 'Nama wajib diisi.');
+        valid = false;
+      } else if (nama.length < 3) {
+        showError('Nama', 'Nama minimal 3 karakter.');
+        valid = false;
+      }
+
+      // No HP: opsional, tapi kalau diisi harus valid
+      if (noHp && !/^(\+62|62|0)8[1-9][0-9]{6,11}$/.test(noHp)) {
+        showError('NoHp', 'Format No. HP tidak valid (contoh: 08123456789).');
+        valid = false;
+      }
+
+      // Foto: opsional, tapi kalau diisi harus URL http(s)
+      if (fotoPegawai && !/^https?:\/\/.+/.test(fotoPegawai)) {
+        showError('FotoPegawai', 'URL foto harus diawali http:// atau https://');
+        valid = false;
+      }
+      if (fotoApps && !/^https?:\/\/.+/.test(fotoApps)) {
+        showError('FotoApps', 'URL foto harus diawali http:// atau https://');
+        valid = false;
+      }
+
+      return valid;
+    }
+
+    // ---------- SUBMIT ----------
+    async function submitPegawai(e) {
+      e.preventDefault();
+      if (!validateForm()) return;
+
+      setLoading(els.btnSubmit, true, 'Menyimpan...');
+
+      const isEditMode = els.isEdit.value === 'true';
+      const oldId = els.oldId.value;
+
+      const payload = {
+        [COLUMNS.users.id]: els.inpIdPetugas.value.trim(),
+        [COLUMNS.users.nama]: els.inpNama.value.trim(),
+        [COLUMNS.users.role]: els.inpRole.value,
+        [COLUMNS.users.jabatan]: els.inpJabatan.value.trim(),
+        [COLUMNS.users.daerahIrigasi]: els.inpDI.value,
+        [COLUMNS.users.noHp]: els.inpNoHp.value.trim() || null,
+        [COLUMNS.users.wilayahKorsda]: els.inpWilayah.value.trim() || null,
+        [COLUMNS.users.kejuron]: els.inpKejuron.value.trim() || null,
+        [COLUMNS.users.pintuRuas]: els.inpPintuRuas.value.trim() || null,
+        [COLUMNS.users.fotoPegawai]: els.inpFotoPegawai.value.trim() || null,
+        [COLUMNS.users.fotoApps]: els.inpFotoApps.value.trim() || null,
+        [COLUMNS.users.aktif]: true,
+      };
+
+      try {
+        let result;
+        if (isEditMode) {
+          result = await updatePegawai(oldId, payload);
+        } else {
+          result = await createPegawai(payload);
+        }
+
+        if (result.error) throw result.error;
+
+        toast(
+          isEditMode
+            ? '✅ Data pegawai berhasil diperbarui!'
+            : '✅ Profil pegawai berhasil ditambahkan! Jalankan GAS untuk membuat akses login.',
+          'success'
+        );
+        closeModal();
+        await loadPegawai();
+      } catch (err) {
+        console.error('submitPegawai error:', err);
+        toast('❌ Gagal menyimpan: ' + (err.message || 'Terjadi kesalahan'), 'error');
+      } finally {
+        setLoading(els.btnSubmit, false);
+      }
+    }
+
+    // ---------- HAPUS ----------
+    async function hapusPegawai(idPetugas, nama) {
+      const ok = await confirmDialog({
+        title: 'Hapus Pegawai?',
+        message: `Yakin ingin menghapus <b>${escapeHtml(nama || idPetugas)}</b> (${escapeHtml(idPetugas)})?<br><br>Tindakan ini tidak dapat dibatalkan.`,
+        okText: 'Ya, Hapus',
+        cancelText: 'Batal',
+        danger: true,
+      });
+      if (!ok) return;
+
+      const { error } = await deletePegawai(idPetugas);
+      if (error) {
+        toast('❌ Gagal menghapus: ' + error.message, 'error');
+        return;
+      }
+      toast('✅ Pegawai berhasil dihapus.', 'success');
+      await loadPegawai();
+    }
+  </script>
+</body>
+</html>
