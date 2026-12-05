@@ -134,4 +134,5 @@ export const STORAGE = {
   lastProfile: 'bbws_last_valid_profile_v1',
   session: 'bbws_session',
   sessionMeta: 'bbws_session_photos_v2',
+  cachedReports: 'bbws_cached_reports_v1',
 };
