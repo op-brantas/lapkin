@@ -4,120 +4,411 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#1E3A8A">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F2F2F7" id="metaThemeColor">
   <title>Beranda - BBWS Brantas</title>
 
+  <!-- Terapkan tema tersimpan lebih awal agar tidak berkedip saat load -->
+  <script>
+    (function() {
+      const saved = localStorage.getItem('bbws_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#F2F2F7');
+    })();
+  </script>
+  
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
-      corePlugins: { preflight: false },
+      darkMode: ['selector', '[data-theme="dark"]'],
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
+          fontFamily: { 
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'sans-serif'], 
+            mono: ['"SF Mono"', 'JetBrains Mono', 'monospace'] 
           },
           colors: {
-            pupr: {
-              navy: '#0F172A',
-              deep: '#1E3A8A',
-              blue: '#1D4ED8',
-              gold: '#F59E0B',
-              amber: '#FBBF24',
-            },
-          },
-        },
-      },
-    };
+            pupr: { navy: '#0F172A', deep: '#1E3A8A', blue: '#1D4ED8', gold: '#F59E0B', amber: '#FBBF24' },
+            ios: { bg: '#F2F2F7', card: '#FFFFFF', label: '#1C1C1E', secondary: '#8E8E93', blue: '#007AFF' }
+          }
+        }
+      }
+    }
   </script>
 
   <!-- Design System -->
   <link rel="stylesheet" href="assets/css/design-system.css">
 
   <style>
-    body {
-      background-color: #F8FAFC;
-      background-image:
-        radial-gradient(circle at 88% 4%, rgba(29, 78, 216, 0.06), transparent 42%),
-        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.07), transparent 38%);
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    /* ... (style sidebar, hero, dll — SAMA seperti versi lama, tidak berubah) ... */
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { 
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      -webkit-tap-highlight-color: transparent; 
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden; 
+      padding-bottom: calc(105px + var(--safe-bottom)); 
+    }
+    
+    /* =========================================
+       1. SIDEBAR DESKTOP (SUDUT KANAN ATAS & BAWAH TUMPUL)
+       ========================================= */
+    .sidebar { 
+      position: fixed; left: 0; top: 0; bottom: 0; width: 260px; 
+      background: linear-gradient(180deg, #0F235E 0%, #1E3A8A 52%, #172554 100%); 
+      border-top-right-radius: 32px;
+      border-bottom-right-radius: 32px;
+      box-shadow: 8px 0 28px rgba(15, 23, 42, 0.14);
+      z-index: 40; display: flex; flex-direction: column; padding: 24px 20px; 
+      transition: transform 0.3s; 
+    }
+    .sidebar-menu { 
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px; 
+      border-radius: 14px; color: rgba(255,255,255,0.72); font-weight: 600; 
+      font-size: 14px; text-decoration: none; transition: all 0.2s; 
+    }
+    .sidebar-menu:hover { background: rgba(255,255,255,0.12); color: #FFF; }
+    .sidebar-menu.active { 
+      background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%); 
+      color: #0F172A; font-weight: 800; 
+    }
+    .sidebar-menu svg { width: 20px; height: 20px; fill: currentColor; }
+
+    @media (max-width: 1023px) {
+      .sidebar { display: none !important; }
+      .main-content { padding-left: 0 !important; }
+    }
+
+    /* =========================================
+       2. MOBILE NAVBAR (LARGE TITLE COLLAPSE & SCROLL EDGE EFFECT)
+       ========================================= */
+    .mobile-header {
+      position: sticky; top: 0; z-index: 45;
+      height: calc(52px + var(--safe-top));
+      padding: var(--safe-top) 14px 0 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: transparent;
+      border-bottom: 0.5px solid transparent;
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+    .mobile-header.scrolled {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border-bottom: 0.5px solid var(--border-strong);
+    }
+    .mobile-header::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -16px; height: 16px;
+      background: linear-gradient(to bottom, var(--bg-app) 0%, transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .mobile-header.scrolled::after {
+      opacity: 0.85;
+    }
+    @media (min-width: 1024px) { .mobile-header { display: none !important; } }
+
+    .nav-center-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      opacity: 0;
+      pointer-events: none;
+      max-width: 38%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.25s var(--spring-curve), transform 0.28s var(--spring-curve);
+    }
+    .mobile-header.scrolled .nav-center-title {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toolbar-reveal-btn {
+      opacity: 0;
+      transform: translateY(10px) scale(0.9);
+      pointer-events: none;
+      transition: opacity 0.25s var(--spring-curve), transform 0.32s var(--spring-curve);
+    }
+    .mobile-header.scrolled .toolbar-reveal-btn {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .large-title-container {
+      padding: 4px 4px 2px 4px;
+      transform-origin: left center;
+      transition: opacity 0.2s ease, transform 0.25s var(--spring-curve);
+      will-change: transform, opacity;
+    }
+    @media (min-width: 1024px) { .large-title-container { display: none !important; } }
+
+    /* =========================================
+       3. BOTTOM NAV iOS (INTERACTIVE PILL EXPANSION)
+       ========================================= */
+    .bottom-nav {
+      position: fixed; 
+      bottom: calc(14px + var(--safe-bottom)); 
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 430px;
+      height: 64px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border-radius: 32px;
+      border: 0.5px solid var(--border-strong);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 6px 8px; z-index: 50;
+      transition: 
+        width 0.48s var(--spring-curve),
+        height 0.48s var(--spring-curve),
+        border-radius 0.48s var(--spring-curve),
+        background-color 0.35s ease,
+        box-shadow 0.35s ease;
+      will-change: width, height, transform;
+    }
+    @media (min-width: 1024px) { .bottom-nav { display: none !important; } }
+
+    .bottom-nav.collapsed {
+      width: 56px;
+      height: 56px;
+      padding: 0;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #0A84FF 0%, #0066CC 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 12px 28px rgba(0, 122, 255, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+    }
+    .bottom-nav.collapsed:active {
+      transform: translateX(-50%) scale(0.92);
+    }
+
+    .nav-items-wrapper {
+      display: flex;
+      width: 100%;
+      justify-content: space-around;
+      align-items: center;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.22s ease, transform 0.3s var(--spring-curve);
+    }
+    .bottom-nav.collapsed .nav-items-wrapper {
+      opacity: 0;
+      transform: scale(0.6);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .pill-expand-trigger {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      opacity: 0;
+      transform: scale(0.5) rotate(-45deg);
+      pointer-events: none;
+      transition: opacity 0.25s ease 0.1s, transform 0.4s var(--spring-curve) 0.05s;
+    }
+    .bottom-nav.collapsed .pill-expand-trigger {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      pointer-events: auto;
+    }
+
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; color: var(--text-sec); font-size: 10px; font-weight: 600; 
+      letter-spacing: -0.01em; text-decoration: none;
+      transition: transform 0.28s var(--tactile-curve), color 0.2s ease; 
+      padding: 6px 12px; border-radius: 22px; min-width: 58px;
+    }
+    .nav-item.active { 
+      color: var(--pupr-blue); 
+      background: var(--pupr-blue-soft); 
+    }
+    .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
+    .nav-item:active { transform: scale(0.92); }
+
+/* =========================================
+       4. HERO SECTION (STRETCHY HEADER ON OVERSCROLL)
+       ========================================= */
+    .hero-section {
+      background: linear-gradient(145deg, #1E3A8A 0%, #1D4ED8 55%, #2563EB 100%);
+      border-radius: 26px;
+      position: relative;
+      color: white;
+      min-height: 215px;
+      overflow: visible;
+      box-shadow: 0 16px 32px -10px rgba(29, 78, 216, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transform-origin: top center;
+      will-change: transform;
+    }
+
+    .hero-bg-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Aturan .hero-content untuk mode desktop agar tidak terlalu ke tepi */
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      padding: 28px 36px 28px 40px;
+      width: 62%;
+      max-width: 560px;
+    }
+
+    .hero-img {
+      position: absolute;
+      right: 12px;
+      bottom: 0;
+      height: 114%;
+      max-height: 250px;
+      object-fit: contain;
+      object-position: bottom right;
+      pointer-events: none;
+      z-index: 5;
+      border-bottom-right-radius: 26px;
+      filter: drop-shadow(-6px 8px 14px rgba(15, 23, 42, 0.28));
+      transform-origin: bottom center;
+      will-change: transform;
+    }
+
+    @media (max-width: 640px) {
+      .hero-section {
+        min-height: 205px;
+        margin-top: 10px;
+      }
+      .hero-content {
+        width: 65%;
+        max-width: none;
+        padding: 20px 16px 20px 22px;
+      }
+      .hero-img {
+        height: 112%;
+        max-height: 228px;
+        right: -15px;
+        bottom: 0;
+      }
+    }
+
+    /* =========================================
+       5. iOS APP SQUIRCLE ICONS
+       ========================================= */
+    .ios-squircle { 
+      width: 48px; height: 48px; border-radius: 14px; 
+      display: flex; align-items: center; justify-content: center; 
+      box-shadow: 0 6px 14px -3px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.45); 
+      color: white; flex-shrink: 0; 
+    }
+    .ios-squircle-sm { width: 42px; height: 42px; border-radius: 13px; }
+    .icon-3d-amber { background: linear-gradient(180deg, #FF9F0A 0%, #FF8000 100%); }
+    .icon-3d-royal { background: linear-gradient(180deg, #0A84FF 0%, #0066CC 100%); }
+    .icon-3d-emerald { background: linear-gradient(180deg, #30D158 0%, #248A3D 100%); }
+    .icon-3d-sky { background: linear-gradient(180deg, #5AC8FA 0%, #007AFF 100%); }
+
+    /* =========================================
+       6. iOS ACTION SHEET (LOGOUT)
+       ========================================= */
+    .ios-sheet-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .ios-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .ios-action-sheet {
+      position: fixed; left: 12px; right: 12px;
+      bottom: calc(12px + var(--safe-bottom));
+      max-width: 420px; margin: 0 auto;
+      z-index: 101;
+      transform: translateY(120%);
+      transition: transform 0.38s var(--spring-curve);
+    }
+    .ios-sheet-backdrop.open .ios-action-sheet { transform: translateY(0); }
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/js/supabase.js"></script>
 </head>
 
-<body>
+<body class="font-sans antialiased">
 
   <!-- ============================================================
        SIDEBAR DESKTOP
        ============================================================ -->
-  <aside class="sidebar" aria-label="Navigasi Utama">
-    <div class="sidebar-top">
-      <div class="sidebar-brand">
-        <img src="assets/img/logo.png" onerror="this.src='assets/img/pegawai.png'" alt="Logo BBWS" class="sidebar-brand-logo">
-        <div class="sidebar-brand-text">
-          <span class="sidebar-brand-title">BBWS Brantas</span>
-          <span class="sidebar-brand-sub">PUPR • Pelaporan OP</span>
-        </div>
+  <aside class="sidebar">
+    <div class="flex items-center gap-3 px-2 mb-8">
+      <img src="assets/img/logo.png" onerror="this.src='assets/img/pegawai.png'" alt="Logo" class="w-10 h-10 rounded-xl bg-white/10 p-1">
+      <div>
+        <h1 class="text-white font-extrabold text-sm leading-tight">BBWS Brantas</h1>
+        <p class="text-[10px] text-amber-300 font-bold">PUPR • Pelaporan OP</p>
       </div>
-
-      <nav class="sidebar-nav">
-        <a href="home.html" class="sidebar-menu active">
-          <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-          <span>Beranda</span>
-        </a>
-        <a href="tugas.html" class="sidebar-menu">
-          <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
-          <span>Tugas</span>
-        </a>
-        <a href="kamera.html" class="sidebar-menu">
-          <svg viewBox="0 0 24 24"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
-          <span>Kamera</span>
-        </a>
-        <a href="laporan.html" class="sidebar-menu">
-          <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
-          <span>Laporan</span>
-        </a>
-        <a href="raport.html" class="sidebar-menu">
-          <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
-          <span>Raport</span>
-        </a>
-        <a href="profile.html" class="sidebar-menu">
-          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
-          <span>Profil</span>
-        </a>
-      </nav>
     </div>
 
-    <div class="sidebar-footer">
-      <div class="sidebar-clock-card" aria-label="Waktu Saat Ini">
-        <div class="sidebar-clock-top">
-          <span class="sidebar-live-badge">
-            <span class="sidebar-live-dot"></span>
-            WIB Aktif
-          </span>
-          <span id="sidebarPetugasCode" class="text-[10px] font-mono font-bold text-amber-300/90">O&P</span>
-        </div>
-        <div class="sidebar-clock- tabular-nums" id="sidebarClock">--:--:--</div>
-        <div class="sidebar-clock-date" id="sidebarClockDate">Memuat tanggal...</div>
-      </div>
+    <nav class="flex-1 space-y-1">
+      <a href="home.html" class="sidebar-menu active">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Beranda
+      </a>
+      <a href="tugas.html" class="sidebar-menu">
+        <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+        Tugas
+      </a>
+      <a href="kamera.html" class="sidebar-menu">
+        <svg viewBox="0 0 24 24"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        Kamera
+      </a>
+      <a href="laporan.html" class="sidebar-menu">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
+        Laporan
+      </a>
+      <a href="raport.html" class="sidebar-menu">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+        Raport
+      </a>
+      <a href="profile.html" class="sidebar-menu">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+        Profil
+      </a>
+    </nav>
 
-      <button type="button" class="sidebar-logout-btn" id="btnLogout" title="Keluar dari akun">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-        </svg>
-        <span>Keluar Sesi</span>
+    <div class="mt-auto pt-4 border-t border-white/10">
+      <button id="btnLogout" class="flex items-center gap-3 w-full px-4 py-3 text-red-300 hover:text-white hover:bg-red-500/20 rounded-xl transition text-sm font-bold ios-tap">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Keluar Sesi
       </button>
     </div>
   </aside>
@@ -125,784 +416,435 @@
   <!-- ============================================================
        MAIN CONTENT
        ============================================================ -->
-  <main class="container">
+  <div class="main-content lg:pl-[260px] transition-all duration-300">
+    
+    <!-- Mobile Navigation Bar -->
+    <header class="mobile-header" id="mobileHeader">
+      <a href="profile.html" class="w-9 h-9 rounded-full overflow-hidden ring-2 ring-white/80 dark:ring-white/15 shadow-xs shrink-0 ios-tap z-10">
+        <img id="headerProfileAvatar" src="assets/img/pegawai.png" class="w-full h-full object-cover">
+      </a>
 
-    <!-- HEADER -->
-    <header class="header-large flex items-start justify-between gap-3" id="headerTitle">
-      <div>
-        <div class="flex items-center gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-blue-100 text-pupr-deep text-[10px] font-extrabold uppercase tracking-wider">BBWS Brantas</span>
-          <span id="homeDataSourcePill" title="Status Koneksi Server BBWS" class="w-6 h-6 rounded-md bg-slate-200/80 text-slate-600 inline-flex items-center justify-center">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-            </svg>
-          </span>
-        </div>
-        <p id="greeting">Selamat Pagi,</p>
-        <h1 id="userName">Memuat...</h1>
-        <p id="userMetaSub" class="text-xs font-medium text-slate-500 mt-1">Petugas Operasi & Pemeliharaan Irigasi</p>
-      </div>
+      <span id="navCenterTitle" class="nav-center-title">Beranda</span>
 
-      <div class="flex items-center gap-2 mt-1 shrink-0">
-        <a href="profile.html" title="Biodata & Foto Profil" class="w-11 h-11 rounded-2xl bg-white hover:bg-blue-50 text-pupr-deep flex items-center justify-center shadow-sm border border-slate-200/80 overflow-hidden transition">
-          <img id="headerProfileAvatar" src="assets/img/pegawai.png" onerror="this.src='assets/img/pegawai.png'" alt="Profil" class="w-full h-full object-cover">
-        </a>
-        <button type="button" id="btnRefresh" title="Sinkronkan Data Server BBWS" class="w-11 h-11 rounded-2xl bg-white hover:bg-blue-50 text-pupr-blue flex items-center justify-center shadow-sm border border-slate-200/80 active:scale-95 transition cursor-pointer">
-          <svg id="homeRefreshIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
+      <div class="flex items-center gap-1 z-10">
+        <button id="btnMobileSync" aria-label="Sinkronkan" class="toolbar-reveal-btn w-8 h-8 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/10 dark:border-white/15 shadow-xs flex items-center justify-center text-[#007AFF] ios-tap">
+          <i id="mobileSyncIcon" data-lucide="refresh-cw" class="w-[15px] h-[15px]"></i>
+        </button>
+
+        <!-- Tombol Toggle Light / Dark Mode (Mobile) -->
+        <button id="btnThemeMobile" aria-label="Ganti Tema" class="w-8 h-8 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/10 dark:border-white/15 shadow-xs flex items-center justify-center text-[var(--text-main)] ios-tap">
+          <i id="iconThemeMobile" data-lucide="sun" class="w-[15px] h-[15px]"></i>
+        </button>
+
+        <button aria-label="Notifikasi" class="w-8 h-8 rounded-full bg-white dark:bg-[#2C2C2E] border border-black/10 dark:border-white/15 shadow-xs flex items-center justify-center text-[var(--text-main)] ios-tap">
+          <i data-lucide="bell" class="w-[15px] h-[15px]"></i>
         </button>
       </div>
     </header>
 
-    <!-- BANNER INCOMPLETE PROFILE -->
-    <div id="incompleteProfileBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-300/80 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0">
-          <i data-lucide="alert-circle" class="w-4 h-4"></i>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-1 pb-6 sm:py-6 space-y-6 sm:space-y-8">
+
+      <!-- Mobile Large Title Area -->
+      <div id="largeTitleBlock" class="large-title-container">
+        <p id="greeting" class="text-[12px] font-semibold text-[#8E8E93] tracking-tight leading-none mb-1">Selamat Datang,</p>
+        <h1 id="userName" class="text-[28px] font-extrabold text-[var(--text-main)] tracking-tight leading-tight">Memuat...</h1>
+      </div>
+
+      <!-- Desktop Header Title -->
+      <div class="hidden lg:flex items-end justify-between">
+        <div>
+          <p id="greetingDesktop" class="text-sm font-semibold text-[#8E8E93]">Selamat Datang,</p>
+          <h1 id="userNameDesktop" class="text-3xl font-extrabold text-[var(--text-main)] tracking-tight mt-0.5">Memuat...</h1>
+          <p id="userMetaSub" class="text-sm font-medium text-[#8E8E93] mt-1">Petugas Operasi & Pemeliharaan</p>
         </div>
-        <div class="min-w-0">
-          <p class="text-xs font-extrabold text-amber-950 truncate">Lengkapi Wilayah KorSDA, Kejuron & Foto</p>
-          <p id="incompleteProfileDesc" class="text-[11px] text-amber-800 truncate">Agar data laporan & hero profil tampil maksimal.</p>
+
+        <div class="flex items-center gap-2.5">
+          <!-- Tombol Toggle Light / Dark Mode (Desktop) -->
+          <button id="btnThemeDesktop" class="px-4 py-2.5 bg-white dark:bg-[#1C1C1E] border border-black/10 dark:border-white/15 rounded-2xl text-sm font-semibold text-[var(--text-main)] flex items-center gap-2 shadow-xs hover:opacity-90 transition ios-tap">
+            <i id="iconThemeDesktop" data-lucide="sun" class="w-4 h-4 text-[#FF9F0A]"></i>
+            <span id="labelThemeDesktop">Mode Terang</span>
+          </button>
+
+          <button id="btnRefresh" class="px-5 py-2.5 bg-white dark:bg-[#1C1C1E] border border-black/10 dark:border-white/15 rounded-2xl text-sm font-semibold text-[var(--text-main)] flex items-center gap-2 shadow-xs hover:opacity-90 transition ios-tap">
+            <svg id="refreshIcon" class="w-4 h-4 text-[#007AFF]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Sinkronkan
+          </button>
         </div>
       </div>
-      <a href="profile.html" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-extrabold no-underline shrink-0 transition">
-        Lengkapi &rarr;
+
+      <!-- Hero Section -->
+      <section class="hero-section" id="stretchyHero">
+        <div class="hero-bg-overlay"></div>
+        <div class="hero-content">
+          <span class="inline-flex items-center px-2.5 py-0.5 bg-white/20 rounded-full text-[10px] font-bold tracking-wider uppercase mb-2.5 backdrop-blur-md border border-white/15">BBWS Brantas</span>
+          <h2 class="text-[22px] sm:text-3xl font-extrabold tracking-tight leading-tight mb-1.5">Siap Bekerja?</h2>
+          <p class="text-[12px] sm:text-sm text-blue-100/90 mb-4 sm:mb-6 max-w-sm leading-relaxed">Laporkan kondisi lapangan hari ini dengan presisi waktu 0%, 50%, dan 100%.</p>
+          <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 max-w-[165px] sm:max-w-none">
+            <a href="kamera.html" class="px-4 py-2.5 bg-[#FFCC00] hover:bg-amber-400 text-[#1C1C1E] font-bold rounded-full text-[13px] sm:text-sm text-center transition shadow-md shadow-black/15 ios-tap">Ambil Foto &rarr;</a>
+            <a href="laporan.html" class="px-4 py-2 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold rounded-full text-[13px] sm:text-sm text-center transition ios-tap">Form Laporan</a>
+          </div>
+        </div>
+        <img id="heroPopoutImg" src="assets/img/pegawai.png" class="hero-img">
+      </section>
+
+      <!-- Ringkasan Kinerja -->
+      <section>
+        <h2 class="text-[17px] sm:text-lg font-bold text-[var(--text-main)] tracking-tight mb-2.5 px-0.5">Ringkasan Kinerja</h2>
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+          <div class="ios-card p-4 flex items-center justify-between ios-tap">
+            <div>
+              <p class="text-[12px] font-semibold text-[#8E8E93] mb-1">Total Aktivitas</p>
+              <h3 id="statKirim" class="text-[28px] leading-none font-extrabold text-[#007AFF] tracking-tight tabular-nums">0</h3>
+            </div>
+            <div class="ios-squircle ios-squircle-sm icon-3d-royal flex"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+          </div>
+          <div class="ios-card p-4 flex items-center justify-between ios-tap">
+            <div>
+              <p class="text-[12px] font-semibold text-[#8E8E93] mb-1">Terverifikasi</p>
+              <h3 id="statVerif" class="text-[28px] leading-none font-extrabold text-[#34C759] tracking-tight tabular-nums">0</h3>
+            </div>
+            <div class="ios-squircle ios-squircle-sm icon-3d-emerald flex"><i data-lucide="check-circle" class="w-5 h-5"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Akses Cepat -->
+      <section>
+        <h2 class="text-[17px] sm:text-lg font-bold text-[var(--text-main)] tracking-tight mb-2.5 px-0.5">Akses Cepat</h2>
+        <div class="grid grid-cols-4 gap-2.5 sm:gap-4">
+          <a href="kamera.html" class="ios-card py-3.5 px-2 flex flex-col items-center justify-center gap-2 ios-tap">
+            <div class="ios-squircle icon-3d-amber"><i data-lucide="camera" class="w-5 h-5"></i></div>
+            <span class="text-[11px] font-semibold text-[var(--text-main)] tracking-tight text-center">Kamera</span>
+          </a>
+          <a href="laporan.html" class="ios-card py-3.5 px-2 flex flex-col items-center justify-center gap-2 ios-tap">
+            <div class="ios-squircle icon-3d-royal"><i data-lucide="file-plus" class="w-5 h-5"></i></div>
+            <span class="text-[11px] font-semibold text-[var(--text-main)] tracking-tight text-center">Laporan</span>
+          </a>
+          <a href="tugas.html" class="ios-card py-3.5 px-2 flex flex-col items-center justify-center gap-2 relative ios-tap">
+            <div class="ios-squircle icon-3d-emerald"><i data-lucide="clipboard-check" class="w-5 h-5"></i></div>
+            <span class="text-[11px] font-semibold text-[var(--text-main)] tracking-tight text-center">Tugas</span>
+            <span id="activeTaskBadge" class="absolute top-2 right-2 bg-[#FF3B30] text-white text-[10px] font-bold min-w-[18px] h-[18px] flex items-center justify-center px-1 rounded-full shadow-xs ring-2 ring-white dark:ring-[#1C1C1E] hidden">0</span>
+          </a>
+          <a href="raport.html" class="ios-card py-3.5 px-2 flex flex-col items-center justify-center gap-2 ios-tap">
+            <div class="ios-squircle icon-3d-sky"><i data-lucide="bar-chart-2" class="w-5 h-5"></i></div>
+            <span class="text-[11px] font-semibold text-[var(--text-main)] tracking-tight text-center">Raport</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Riwayat Terakhir -->
+      <section>
+        <div class="flex items-center justify-between mb-2.5 px-0.5">
+          <h2 class="text-[17px] sm:text-lg font-bold text-[var(--text-main)] tracking-tight">Riwayat Terakhir</h2>
+          <a href="raport.html" class="text-[13px] font-semibold text-[#007AFF] active:opacity-60 transition">Lihat Semua</a>
+        </div>
+        <div id="riwayatList" class="space-y-2.5">
+          <!-- Diisi JS -->
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       BOTTOM NAV MOBILE (INTERACTIVE PILL EXPANSION)
+       ============================================================ -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi Utama">
+    <div class="pill-expand-trigger" id="pillExpandTrigger" title="Buka Menu Navigasi">
+      <i data-lucide="layout-grid" class="w-6 h-6"></i>
+    </div>
+
+    <div class="nav-items-wrapper">
+      <a href="home.html" class="nav-item active">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Beranda</span>
+      </a>
+      <a href="tugas.html" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+        <span>Tugas</span>
+      </a>
+      <a href="kamera.html" class="nav-item" style="color: var(--pupr-blue);">
+        <div class="w-11 h-11 rounded-full bg-gradient-to-b from-[#0A84FF] to-[#0066CC] text-white flex items-center justify-center -mt-5 ring-4 ring-white dark:ring-[#1C1C1E] shadow-md shadow-blue-500/30">
+          <svg class="w-5 h-5 fill-white" viewBox="0 0 24 24"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        </div>
+        <span class="mt-0.5 font-bold">Kamera</span>
+      </a>
+      <a href="laporan.html" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
+        <span>Laporan</span>
+      </a>
+      <a href="profile.html" class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+        <span>Profil</span>
       </a>
     </div>
-
-    <div class="bento-grid">
-      <div>
-        <!-- HERO SECTION -->
-        <section class="hero-section">
-          <div class="hero-content">
-            <h2>Siap Bekerja?</h2>
-            <p id="heroSubtitleText">Laporkan kondisi lapangan hari ini dengan BBWSTime presisi 0%, 50%, dan 100%.</p>
-            <div class="flex flex-wrap items-center gap-2">
-              <a href="kamera.html" class="btn-hero">Ambil Foto &rarr;</a>
-              <a href="laporan.html" class="btn-hero" style="background: rgba(255,255,255,0.16); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.28);">Form Laporan</a>
-            </div>
-          </div>
-          <img id="heroPopoutImg" src="assets/img/pegawai.png" onerror="this.src='assets/img/pegawai.png'" class="hero-img" alt="Petugas Lapangan PUPR">
-        </section>
-
-        <!-- AKSES CEPAT -->
-        <section class="quick-access-section" aria-label="Akses Cepat">
-          <div class="section-header">
-            <h2 class="section-title">Akses Cepat</h2>
-            <span class="badge badge-blue">Menu Utama</span>
-          </div>
-
-          <div class="action-grid">
-            <a href="kamera.html" class="action-item">
-              <div class="action-icon-3d icon-3d-amber"><i data-lucide="camera"></i></div>
-              <span class="action-label">Kamera (<span id="sessionPhotoBadge">0</span>/3)</span>
-            </a>
-            <a href="laporan.html" class="action-item">
-              <div class="action-icon-3d icon-3d-royal"><i data-lucide="file-pen-line"></i></div>
-              <span class="action-label">Buat Laporan</span>
-            </a>
-            <a href="tugas.html" class="action-item relative">
-              <div class="action-icon-3d icon-3d-emerald"><i data-lucide="clipboard-check"></i></div>
-              <span class="action-label">Tugas (<span id="activeTaskBadge">0</span>)</span>
-            </a>
-            <button type="button" class="action-item" id="btnOpenFolder" aria-label="Buka Folder Layanan Lainnya">
-              <div class="xiaomi-folder-icon">
-                <div class="folder-mini-tile icon-3d-sky"><i data-lucide="bar-chart-3"></i></div>
-                <div class="folder-mini-tile icon-3d-amber"><i data-lucide="map-pin"></i></div>
-                <div class="folder-mini-tile icon-3d-blue"><i data-lucide="calendar-clock"></i></div>
-                <div class="folder-mini-tile icon-3d-emerald"><i data-lucide="user-cog"></i></div>
-              </div>
-              <span class="action-label">Lainnya (4)</span>
-            </button>
-          </div>
-        </section>
-
-        <!-- RINGKASAN KINERJA -->
-        <section aria-label="Ringkasan Kinerja">
-          <div class="section-header">
-            <h2 class="section-title">Ringkasan Kinerja</h2>
-            <a href="raport.html" class="section-link">Buka Raport &rarr;</a>
-          </div>
-
-          <div class="stats-grid">
-            <a href="raport.html" class="card stat-card glass-surface no-underline hover:border-blue-300 transition" style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
-              <div style="display: flex; align-items: center; gap: 14px;">
-                <div style="width: 48px; height: 48px; border-radius: 16px; background: rgba(29, 78, 216, 0.12); color: #1D4ED8; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                </div>
-                <div>
-                  <p style="font-size: 13.5px; color: #0F172A; font-weight: 700;">Total Aktivitas</p>
-                  <p id="statKirimSub" style="font-size: 12px; color: #64748B; margin-top: 2px;">0 hari ini</p>
-                </div>
-              </div>
-              <h3 class="tabular-nums stat-value" style="font-size: 24px; font-weight: 800; color: #1D4ED8;" id="statKirim">0</h3>
-            </a>
-
-            <a href="raport.html" class="card stat-card glass-surface no-underline hover:border-emerald-300 transition" style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
-              <div style="display: flex; align-items: center; gap: 14px;">
-                <div style="width: 48px; height: 48px; border-radius: 16px; background: rgba(16, 185, 129, 0.12); color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <div>
-                  <p style="font-size: 13.5px; color: #0F172A; font-weight: 700;">Terverifikasi</p>
-                  <p id="statVerifSub" style="font-size: 12px; color: #64748B; margin-top: 2px;">0 Giat Kerja</p>
-                </div>
-              </div>
-              <h3 class="tabular-nums stat-value" style="font-size: 24px; font-weight: 800; color: #059669;" id="statVerif">0</h3>
-            </a>
-          </div>
-        </section>
-      </div>
-
-      <!-- KOLOM KANAN -->
-      <div class="right-column">
-        <section class="card glass-surface" aria-label="Kalender Kegiatan">
-          <div class="calendar-top">
-            <div>
-              <h2 class="section-title" style="margin-bottom: 2px;">Kalender Lapangan</h2>
-              <p style="font-size: 12px; color: #64748B;" id="selectedDateLabel">Pilih tanggal</p>
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="calendar-month-pill" id="calendarMonthLabel">-</span>
-              <div class="calendar-nav-btns">
-                <button type="button" class="cal-nav-btn" id="prevWeekBtn" aria-label="Minggu Sebelumnya">&lsaquo;</button>
-                <button type="button" class="cal-nav-btn" id="nextWeekBtn" aria-label="Minggu Berikutnya">&rsaquo;</button>
-              </div>
-            </div>
-          </div>
-          <div class="week-strip" id="weekStrip"></div>
-          <div class="agenda-list" id="agendaList"></div>
-        </section>
-
-        <section aria-label="Riwayat Terakhir">
-          <div class="section-header">
-            <h2 class="section-title">Riwayat Terakhir</h2>
-            <a href="raport.html" class="section-link">Lihat Semua</a>
-          </div>
-          <div id="riwayatList">
-            <!-- diisi oleh JS -->
-          </div>
-        </section>
-      </div>
-    </div>
-  </main>
-
-  <!-- ============================================================
-       MODAL FOLDER
-       ============================================================ -->
-  <div id="xiaomiFolderModal" class="xiaomi-folder-backdrop" style="display:none;">
-    <div class="xiaomi-folder-box" role="dialog" aria-modal="true" aria-labelledby="xiaomiFolderTitle">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-pupr-blue bg-blue-100 px-2 py-0.5 rounded-md">Folder Menu</span>
-          <h3 id="xiaomiFolderTitle" class="text-lg font-extrabold text-slate-900 mt-1">Layanan & Data D.I</h3>
-        </div>
-        <button type="button" id="btnCloseFolder" class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-slate-300 flex items-center justify-center text-slate-700 border-0 cursor-pointer transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="xiaomiFolderGrid" class="xiaomi-folder-grid"></div>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       MODAL DETAIL LAPORAN
-       ============================================================ -->
-  <div id="homeDetailModal" class="hidden fixed inset-0 z-[1100] bg-slate-950/75 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white text-slate-900 rounded-t-[28px] sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto hide-scrollbar">
-      <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
-        <div>
-          <span id="homeModalStatusBadge" class="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-700">MENUNGGU</span>
-          <h3 id="homeModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Detail Pekerjaan</h3>
-          <p id="homeModalSub" class="text-xs text-slate-500 mt-0.5">-</p>
-        </div>
-        <button type="button" id="btnCloseDetailModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 shrink-0 border-0 cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="mt-4 space-y-4 text-xs">
-        <div>
-          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Dokumentasi Progres (0% • 50% • 100%)</p>
-          <div class="grid grid-cols-3 gap-2.5" id="homeModalPhotosGrid"></div>
-        </div>
-
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-          <div class="flex justify-between">
-            <span class="text-slate-500">Daerah Irigasi / Lokasi</span>
-            <span id="homeModalLokasi" class="font-bold text-slate-900 text-right">-</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Metode & Tanggal</span>
-            <span id="homeModalWaktu" class="font-bold text-slate-900 tabular-nums">-</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Volume Pekerjaan</span>
-            <span id="homeModalVolume" class="font-bold text-pupr-blue text-right">-</span>
-          </div>
-          <div class="pt-2 border-t border-slate-200/70">
-            <span class="text-slate-500 block mb-0.5">Catatan / Uraian Lapangan</span>
-            <p id="homeModalCatatan" class="font-medium text-slate-800">-</p>
-          </div>
-        </div>
-
-        <a href="raport.html" class="block w-full py-3 rounded-2xl bg-pupr-deep hover:bg-blue-800 text-white text-center font-bold text-xs no-underline transition">
-          Buka Halaman Raport Lengkap &rarr;
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ============================================================
-       BOTTOM NAV MOBILE
-       ============================================================ -->
-  <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi Mobile">
-    <a href="home.html" class="nav-item active">
-      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-      <span>Beranda</span>
-    </a>
-    <a href="tugas.html" class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
-      <span>Tugas</span>
-    </a>
-    <a href="kamera.html" class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
-      <span>Kamera</span>
-    </a>
-    <a href="laporan.html" class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
-      <span>Laporan</span>
-    </a>
-    <a href="profile.html" class="nav-item">
-      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
-      <span>Profil</span>
-    </a>
   </nav>
 
   <!-- ============================================================
-       SCRIPT UTAMA
+       iOS ACTION SHEET MODAL (KONFIRMASI KELUAR SESI)
        ============================================================ -->
-  <script type="module">
-    import { requireAuth, getCachedProfile, doLogout } from './assets/js/guard.js';
-    import { getDashboardData } from './assets/js/api.js';
-    import { toast, emptyState, errorState, skeleton } from './assets/js/ui.js';
-    import { toIsoDate, formatTanggal, formatJam, driveUrl, escapeHtml } from './assets/js/format.js';
-    import { PATHS, STORAGE, COLUMNS } from './assets/js/config.js';
+  <div id="logoutSheetBackdrop" class="ios-sheet-backdrop">
+    <div class="ios-action-sheet space-y-2">
+      <div class="ios-glass-dynamic rounded-[16px] overflow-hidden border border-white/40 dark:border-white/10 shadow-xl">
+        <div class="px-4 py-3.5 text-center border-b border-black/10 dark:border-white/10">
+          <p class="text-[13px] font-semibold text-[#8E8E93]">Keluar dari Akun BBWS Brantas?</p>
+          <p class="text-[11px] text-[#8E8E93] mt-0.5">Sesi login Anda akan diakhiri pada perangkat ini.</p>
+        </div>
+        <button id="confirmLogoutAction" class="w-full py-3.5 text-center text-[17px] font-semibold text-[#FF3B30] active:bg-black/5 dark:active:bg-white/5 transition">
+          Keluar Sesi
+        </button>
+      </div>
+      <button id="cancelLogoutAction" class="w-full py-3.5 rounded-[16px] bg-white dark:bg-[#2C2C2E] text-center text-[17px] font-bold text-[#007AFF] shadow-lg ios-tap">
+        Batal
+      </button>
+    </div>
+  </div>
 
-    // ---------- STATE ----------
+  <!-- SCRIPT -->
+  <script type="module">
+    import { requireAuth, doLogout } from './assets/js/guard.js';
+    import { getDashboardData } from './assets/js/api.js';
+    import { emptyState, errorState, skeleton, toast } from './assets/js/ui.js';
+    import { toIsoDate, driveUrl, escapeHtml } from './assets/js/format.js';
+    import { COLUMNS } from './assets/js/config.js';
+
     let currentProfile = null;
     let reports = [];
-    let tugasCount = 0;
-    let isOnlineMode = false;
 
-    // ---------- DOM CACHE ----------
-    const $ = (id) => document.getElementById(id);
-    const els = {
-      userName: $('userName'),
-      greeting: $('greeting'),
-      userMetaSub: $('userMetaSub'),
-      heroImg: $('heroPopoutImg'),
-      headerAvatar: $('headerProfileAvatar'),
-      sidebarPetugasCode: $('sidebarPetugasCode'),
-      incompleteProfileBanner: $('incompleteProfileBanner'),
-      incompleteProfileDesc: $('incompleteProfileDesc'),
-      dataSourcePill: $('homeDataSourcePill'),
-      statKirim: $('statKirim'),
-      statKirimSub: $('statKirimSub'),
-      statVerif: $('statVerif'),
-      statVerifSub: $('statVerifSub'),
-      riwayatList: $('riwayatList'),
-      sessionPhotoBadge: $('sessionPhotoBadge'),
-      activeTaskBadge: $('activeTaskBadge'),
-      btnRefresh: $('btnRefresh'),
-      refreshIcon: $('homeRefreshIcon'),
-      btnLogout: $('btnLogout'),
-      btnOpenFolder: $('btnOpenFolder'),
-      btnCloseFolder: $('btnCloseFolder'),
-      folderModal: $('xiaomiFolderModal'),
-      folderGrid: $('xiaomiFolderGrid'),
-      detailModal: $('homeDetailModal'),
-      btnCloseDetailModal: $('btnCloseDetailModal'),
-      weekStrip: $('weekStrip'),
-      agendaList: $('agendaList'),
-      monthLabel: $('calendarMonthLabel'),
-      selectedDateLabel: $('selectedDateLabel'),
-      prevWeekBtn: $('prevWeekBtn'),
-      nextWeekBtn: $('nextWeekBtn'),
-      bottomNav: $('bottomNav'),
-      headerTitle: $('headerTitle'),
-    };
-
-    // ---------- INIT ----------
     (async function init() {
+      initThemeToggle();
       if (window.lucide) lucide.createIcons();
-
+      
       currentProfile = await requireAuth();
       if (!currentProfile) return;
 
-      renderProfileHeader();
-      renderGreeting();
-      checkIncompleteProfile();
-      checkSessionCameraCount();
+      renderHeader();
       bindEvents();
-      initClock();
-      await loadDashboard(false);
-      initScrollAutoHide();
+      await loadData();
+      initScrollInteractions();
+      initStretchyHeader();
     })();
 
-    // ---------- RENDER: PROFILE HEADER ----------
-    function renderProfileHeader() {
-      const nama = currentProfile.nama || 'Petugas Lapangan';
-      const kode = currentProfile[COLUMNS.users.id] || '';
-      const jabatan = currentProfile[COLUMNS.users.jabatan] || currentProfile[COLUMNS.users.role] || 'Petugas O&P';
-      const ppk = currentProfile.ppk_op || '';
-      const di = currentProfile[COLUMNS.users.daerahIrigasi] || 'BBWS Brantas';
+    /* ============================================================
+       FUNGSI TOGGLE LIGHT / DARK MODE (TERSIMPAN DI LOCALSTORAGE)
+       ============================================================ */
+    function updateThemeUI(theme) {
+      const isDark = theme === 'dark';
+      const iconMobile = document.getElementById('iconThemeMobile');
+      const iconDesktop = document.getElementById('iconThemeDesktop');
+      const labelDesktop = document.getElementById('labelThemeDesktop');
+      const metaTheme = document.getElementById('metaThemeColor');
 
-      els.userName.textContent = nama;
-      els.userMetaSub.textContent = `${jabatan}${kode ? ' • ' + kode : ''} • ${ppk ? ppk + ' - ' : ''}${di}`;
-      els.sidebarPetugasCode.textContent = kode || 'O&P';
+      if (iconMobile) iconMobile.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+      if (iconDesktop) iconDesktop.setAttribute('data-lucide', isDark ? 'moon' : 'sun');
+      if (labelDesktop) labelDesktop.textContent = isDark ? 'Mode Gelap' : 'Mode Terang';
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
 
-      // Foto: foto_apps → foto_pegawai → fallback
-      const heroPhoto = currentProfile[COLUMNS.users.fotoApps]
-        || currentProfile[COLUMNS.users.fotoPegawai]
-        || '';
-      els.heroImg.src = driveUrl(heroPhoto, 'assets/img/pegawai.png');
-      els.headerAvatar.src = driveUrl(
-        currentProfile[COLUMNS.users.fotoPegawai],
-        'assets/img/pegawai.png'
-      );
+      if (window.lucide) lucide.createIcons();
     }
 
-    // ---------- RENDER: GREETING ----------
-    function renderGreeting() {
-      const hour = new Date().getHours();
-      let greet = 'Selamat Pagi,';
-      if (hour >= 11 && hour < 15) greet = 'Selamat Siang,';
-      else if (hour >= 15 && hour < 18) greet = 'Selamat Sore,';
-      else if (hour >= 18) greet = 'Selamat Malam,';
-      els.greeting.textContent = greet;
+    function initThemeToggle() {
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      updateThemeUI(currentTheme);
+
+      const toggleTheme = () => {
+        const active = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const next = active === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('bbws_theme', next);
+        updateThemeUI(next);
+        toast(next === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif', 'info');
+      };
+
+      document.getElementById('btnThemeMobile')?.addEventListener('click', toggleTheme);
+      document.getElementById('btnThemeDesktop')?.addEventListener('click', toggleTheme);
     }
 
-    // ---------- INCOMPLETE PROFILE ----------
-    function checkIncompleteProfile() {
-      const missing = [];
-      if (!currentProfile[COLUMNS.users.wilayahKorsda]) missing.push('KorSDA');
-      if (!currentProfile[COLUMNS.users.kejuron]) missing.push('Kejuron');
-      if (!currentProfile[COLUMNS.users.noHp]) missing.push('No. HP');
-      if (!currentProfile[COLUMNS.users.fotoPegawai] && !currentProfile[COLUMNS.users.fotoApps]) {
-        missing.push('Foto Profil');
+    function renderHeader() {
+      const nama = currentProfile.nama || 'Petugas';
+      const greet = "Selamat Datang,";
+
+      document.getElementById('userName').textContent = nama;
+      document.getElementById('userNameDesktop').textContent = nama;
+      document.getElementById('navCenterTitle').textContent = nama;
+      document.getElementById('greeting').textContent = greet;
+      document.getElementById('greetingDesktop').textContent = greet;
+      
+      const meta = `${currentProfile[COLUMNS.users.jabatan] || 'Petugas'} • ${currentProfile[COLUMNS.users.daerahIrigasi] || '-'}`;
+      document.getElementById('userMetaSub').textContent = meta;
+
+      const foto = currentProfile[COLUMNS.users.fotoApps] || currentProfile[COLUMNS.users.fotoPegawai];
+      document.getElementById('headerProfileAvatar').src = driveUrl(foto, 'assets/img/pegawai.png');
+      
+      const heroImg = document.getElementById('heroPopoutImg');
+      if (foto) {
+        heroImg.src = driveUrl(foto, 'assets/img/pegawai.png');
       }
-      if (missing.length > 0) {
-        els.incompleteProfileBanner.classList.remove('hidden');
-        els.incompleteProfileDesc.textContent = `Belum diisi: ${missing.join(', ')}.`;
-      }
     }
 
-    // ---------- SESSION CAMERA COUNT ----------
-    function checkSessionCameraCount() {
-      try {
-        const req = indexedDB.open('BBWS_Kamera_DB', 3);
-        req.onsuccess = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains('captured_photos')) return;
-          const tx = db.transaction('captured_photos', 'readonly');
-          const getAll = tx.objectStore('captured_photos').getAll();
-          getAll.onsuccess = () => {
-            const count = (getAll.result || []).filter(x => x && x.imageData).length;
-            els.sessionPhotoBadge.textContent = count;
-          };
-        };
-      } catch (e) {}
-    }
-
-    // ---------- BIND EVENTS ----------
     function bindEvents() {
-      els.btnRefresh.addEventListener('click', () => loadDashboard(true));
-
-      els.btnLogout.addEventListener('click', async () => {
-        const ok = confirm('Keluar dari sesi BBWS Brantas?');
-        if (!ok) return;
+      const sheet = document.getElementById('logoutSheetBackdrop');
+      document.getElementById('btnLogout').addEventListener('click', () => sheet.classList.add('open'));
+      document.getElementById('cancelLogoutAction').addEventListener('click', () => sheet.classList.remove('open'));
+      sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.classList.remove('open'); });
+      document.getElementById('confirmLogoutAction').addEventListener('click', async () => {
+        sheet.classList.remove('open');
         await doLogout();
       });
 
-      els.btnOpenFolder.addEventListener('click', openFolderModal);
-      els.btnCloseFolder.addEventListener('click', closeFolderModal);
-      els.folderModal.addEventListener('click', (e) => {
-        if (e.target === els.folderModal) closeFolderModal();
-      });
+      document.getElementById('btnRefresh').addEventListener('click', () => loadData(true));
+      document.getElementById('btnMobileSync').addEventListener('click', () => loadData(true));
 
-      els.btnCloseDetailModal.addEventListener('click', closeDetailModal);
-      els.detailModal.addEventListener('click', (e) => {
-        if (e.target === els.detailModal) closeDetailModal();
-      });
-
-      els.prevWeekBtn.addEventListener('click', () => {
-        anchorDate.setDate(anchorDate.getDate() - 7);
-        renderWeek();
-      });
-      els.nextWeekBtn.addEventListener('click', () => {
-        anchorDate.setDate(anchorDate.getDate() + 7);
-        renderWeek();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeFolderModal();
-          closeDetailModal();
+      const bottomNav = document.getElementById('bottomNav');
+      bottomNav.addEventListener('click', (e) => {
+        if (bottomNav.classList.contains('collapsed')) {
+          e.preventDefault();
+          e.stopPropagation();
+          bottomNav.classList.remove('collapsed');
         }
       });
     }
 
-    // ---------- LOAD DASHBOARD ----------
-    async function loadDashboard(isManual) {
+    async function loadData(isManual) {
       if (isManual) {
-        els.refreshIcon.classList.remove('animate-spin');
-        void els.refreshIcon.offsetWidth;
-        els.refreshIcon.classList.add('animate-spin');
-        setTimeout(() => els.refreshIcon.classList.remove('animate-spin'), 650);
+        const iconDesktop = document.getElementById('refreshIcon');
+        const iconMobile = document.getElementById('mobileSyncIcon');
+        iconDesktop?.classList.add('animate-spin');
+        iconMobile?.classList.add('animate-spin');
+        setTimeout(() => {
+          iconDesktop?.classList.remove('animate-spin');
+          iconMobile?.classList.remove('animate-spin');
+        }, 650);
       }
 
-      skeleton(els.riwayatList, 2);
+      skeleton(document.getElementById('riwayatList'), 3);
 
       const result = await getDashboardData(currentProfile[COLUMNS.users.id]);
-
+      
       if (result.error) {
-        // Fallback ke cache
-        const cached = loadCachedReports();
-        if (cached.length > 0) {
-          reports = cached;
-          tugasCount = 0;
-          setDataSourcePill('offline');
-          renderSummary();
-          renderRecent();
-          renderWeek();
-          if (isManual) toast('Data server tidak tersedia. Menampilkan cache lokal.', 'warning');
-        } else {
-          errorState(els.riwayatList, result.error.message || 'Gagal memuat data.', () => loadDashboard(true));
-          setDataSourcePill('offline');
-          els.statKirim.textContent = '0';
-          els.statVerif.textContent = '0';
+        if (result.error.code === 'PGRST116') { 
+           renderRecent();
+           return;
         }
+        errorState(document.getElementById('riwayatList'), result.error.message, () => loadData(true));
         return;
       }
 
-      reports = result.reports;
-      tugasCount = result.tugasCount;
-      isOnlineMode = true;
-      setDataSourcePill('live');
-      saveCachedReports(reports);
+      reports = result.reports || [];
+      
+      document.getElementById('statKirim').textContent = reports.length;
+      document.getElementById('statVerif').textContent = reports.filter(r => (r.status_verifikasi || r.status) === 'diverifikasi').length;
+      
+      if (result.tugasCount > 0) {
+        const badge = document.getElementById('activeTaskBadge');
+        badge.textContent = result.tugasCount;
+        badge.classList.remove('hidden');
+      }
 
-      els.activeTaskBadge.textContent = tugasCount;
-
-      renderSummary();
       renderRecent();
-      renderWeek();
-
-      if (isManual) toast('Data berhasil diperbarui dari server.', 'success');
+      if (isManual) toast('Data berhasil disinkronkan', 'success');
     }
 
-    // ---------- CACHE REPORTS ----------
-    function saveCachedReports(list) {
-      try {
-        const minimal = list.slice(0, 50).map(r => ({
-          id: r.id,
-          tanggal: r.tanggal,
-          created_at: r.created_at,
-          jenis_pekerjaan: r.jenis_pekerjaan,
-          nama_saluran: r.nama_saluran,
-          daerah_irigasi: r.daerah_irigasi,
-          metode_kerja: r.metode_kerja,
-          status_verifikasi: r.status_verifikasi || r.status,
-          foto_0_drive_id: r.foto_0_drive_id,
-          foto_50_drive_id: r.foto_50_drive_id,
-          foto_100_drive_id: r.foto_100_drive_id,
-          luas_area_m2: r.luas_area_m2,
-          panjang_saluran_m: r.panjang_saluran_m,
-          catatan_lapangan: r.catatan_lapangan || r.catatan,
-        }));
-        localStorage.setItem(STORAGE.cachedReports, JSON.stringify(minimal));
-      } catch (e) {}
-    }
-
-    function loadCachedReports() {
-      try {
-        const raw = localStorage.getItem(STORAGE.cachedReports);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    // ---------- DATA SOURCE PILL ----------
-    function setDataSourcePill(mode) {
-      const pill = els.dataSourcePill;
-      if (mode === 'live') {
-        pill.title = 'Terhubung ke Server BBWS Brantas';
-        pill.className = 'w-6 h-6 rounded-md bg-emerald-100 text-emerald-700 inline-flex items-center justify-center';
-        pill.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>`;
-      } else {
-        pill.title = 'Mode Offline — Menampilkan Cache Lokal';
-        pill.className = 'w-6 h-6 rounded-md bg-amber-100 text-amber-700 inline-flex items-center justify-center';
-        pill.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/></svg>`;
-      }
-    }
-
-    // ---------- RENDER: SUMMARY ----------
-    function renderSummary() {
-      const todayIso = toIsoDate(new Date());
-      const total = reports.length;
-      const todayCount = reports.filter(r => toIsoDate(r.tanggal || r.created_at) === todayIso).length;
-      const verif = reports.filter(r => (r.status_verifikasi || r.status) === 'diverifikasi').length;
-      const giatCount = reports.filter(r => r.metode_kerja === 'Giat Kerja').length;
-
-      els.statKirim.textContent = total;
-      els.statKirimSub.textContent = todayCount > 0 ? `${todayCount} laporan hari ini ✓` : 'Belum lapor hari ini';
-      els.statVerif.textContent = verif;
-      els.statVerifSub.textContent = `${giatCount} Giat Kerja`;
-    }
-
-    // ---------- RENDER: RECENT ----------
     function renderRecent() {
+      const list = document.getElementById('riwayatList');
       const recent = reports.slice(0, 3);
 
       if (recent.length === 0) {
-        emptyState(els.riwayatList, {
-          icon: '📋',
-          title: 'Belum ada aktivitas laporan',
-          desc: 'Gunakan menu Kamera atau Buat Laporan untuk mulai bertugas.',
-        });
+        emptyState(list, { icon: '📋', title: 'Belum ada laporan', desc: 'Mulai ambil foto lapangan.' });
         return;
       }
 
-      els.riwayatList.innerHTML = recent.map((item, idx) => {
+      list.innerHTML = recent.map(item => {
         const st = item.status_verifikasi || item.status || 'menunggu';
-        let badgeClass = 'badge-yellow';
-        let badgeText = 'MENUNGGU';
-        if (st === 'diverifikasi') {
-          badgeClass = 'bg-emerald-100 text-emerald-700';
-          badgeText = 'DISETUJUI';
-        } else if (st === 'ditolak') {
-          badgeClass = 'bg-red-100 text-red-700';
-          badgeText = 'REVISI';
-        }
+        let badgeClass = 'bg-[#FF9F0A]/15 text-[#D97706]';
+        let badgeText = 'Menunggu';
+        if (st === 'diverifikasi') { badgeClass = 'bg-[#34C759]/15 text-[#248A3D]'; badgeText = 'Disetujui'; }
+        if (st === 'ditolak') { badgeClass = 'bg-[#FF3B30]/15 text-[#D70015]'; badgeText = 'Revisi'; }
 
-        const tgl = new Date(item.created_at || item.tanggal).toLocaleDateString('id-ID', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-        });
-        const thumbUrl = driveUrl(item.foto_100_drive_id || item.foto_0_drive_id, 'assets/img/pegawai.png');
-        const judul = item.nama_saluran || item.jenis_pekerjaan || item.kejuron || 'Laporan Harian OP';
-        const metodeTag = item.metode_kerja === 'Giat Kerja' ? '⚡ Giat Kerja • ' : '';
+        const thumb = driveUrl(item.foto_100_drive_id || item.foto_0_drive_id, 'assets/img/pegawai.png');
+        const judul = item.nama_saluran || item.jenis_pekerjaan || 'Laporan Harian OP';
 
         return `
-          <div data-report-idx="${idx}" class="card card-interactive glass-surface cursor-pointer" style="display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 16px 18px; margin-bottom: 12px;">
-            <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
-              <div style="width: 50px; height: 50px; border-radius: 16px; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(30, 58, 138, 0.12); background: #EFF6FF;">
-                <img src="${thumbUrl}" onerror="this.src='assets/img/pegawai.png'" alt="Foto Laporan" style="width: 100%; height: 100%; object-fit: cover;">
-              </div>
-              <div style="min-width: 0;">
-                <h4 style="font-size: 14.5px; font-weight: 800; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(metodeTag + judul)}</h4>
-                <p style="font-size: 12px; color: #64748B; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.daerah_irigasi || 'BBWS Brantas')} • ${tgl}</p>
-              </div>
+          <div class="ios-card p-3 flex items-center gap-3.5 cursor-pointer ios-tap">
+            <img src="${thumb}" class="w-[52px] h-[52px] rounded-[14px] object-cover bg-slate-200 dark:bg-slate-800 shrink-0 ring-1 ring-black/5" onerror="this.src='assets/img/pegawai.png'">
+            <div class="flex-1 min-w-0">
+              <h4 class="text-[14px] font-bold text-[var(--text-main)] tracking-tight truncate">${escapeHtml(judul)}</h4>
+              <p class="text-[12px] font-medium text-[#8E8E93] truncate mt-0.5">${escapeHtml(item.daerah_irigasi || '-')} • ${item.tanggal || toIsoDate(item.created_at)}</p>
             </div>
-            <span class="badge ${badgeClass}">${badgeText}</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass} shrink-0">${badgeText}</span>
           </div>
         `;
       }).join('');
-
-      // Event delegation
-      els.riwayatList.querySelectorAll('[data-report-idx]').forEach(el => {
-        el.addEventListener('click', () => openReportDetail(parseInt(el.dataset.reportIdx, 10)));
-      });
     }
 
-    // ---------- DETAIL MODAL ----------
-    function openReportDetail(idx) {
-      const item = reports[idx];
-      if (!item) return;
-
-      const st = item.status_verifikasi || item.status || 'menunggu';
-      const badge = $('homeModalStatusBadge');
-      if (st === 'diverifikasi') {
-        badge.className = 'inline-block px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-700';
-        badge.textContent = 'DISETUJUI';
-      } else if (st === 'ditolak') {
-        badge.className = 'inline-block px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-red-100 text-red-700';
-        badge.textContent = 'PERLU REVISI';
-      } else {
-        badge.className = 'inline-block px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-700';
-        badge.textContent = 'MENUNGGU VERIFIKASI';
-      }
-
-      $('homeModalTitle').textContent = item.nama_saluran || item.jenis_pekerjaan || 'Laporan Harian OP';
-      $('homeModalSub').textContent = `${item.daerah_irigasi || 'BBWS Brantas'} • ${item.kejuron || '-'}`;
-      $('homeModalLokasi').textContent = `${item.desa_kelurahan || '-'}, ${item.kecamatan || '-'}`;
-      $('homeModalWaktu').textContent = `${item.metode_kerja || 'Individu'} • ${item.tanggal || toIsoDate(item.created_at)}`;
-      $('homeModalVolume').textContent = `Luas ${item.luas_area_m2 || 0} m² • Sedimen ${item.angkat_sedimen_m3 || 0} m³ • Sampah ${item.pembersihan_sampah_m3 || 0} m³`;
-      $('homeModalCatatan').textContent = item.catatan_lapangan || item.catatan || 'Tidak ada catatan tambahan.';
-
-      const photos = [
-        { label: '0% Awal', id: item.foto_0_drive_id },
-        { label: '50% Proses', id: item.foto_50_drive_id },
-        { label: '100% Selesai', id: item.foto_100_drive_id },
-      ];
-
-      $('homeModalPhotosGrid').innerHTML = photos.map(p => {
-        const url = p.id ? driveUrl(p.id, '') : '';
-        return `
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-1.5 text-center">
-            <div class="w-full h-24 rounded-xl overflow-hidden bg-slate-200 flex items-center justify-center">
-              ${url
-                ? `<img src="${url}" onerror="this.src='assets/img/pegawai.png'" alt="${p.label}" class="w-full h-full object-cover">`
-                : `<span class="text-[10px] text-slate-400 font-semibold">Tidak ada</span>`}
-            </div>
-            <span class="block text-[10px] font-bold text-slate-700 mt-1.5">${p.label}</span>
-          </div>
-        `;
-      }).join('');
-
-      els.detailModal.classList.remove('hidden');
-      els.detailModal.classList.add('flex');
-    }
-
-    function closeDetailModal() {
-      els.detailModal.classList.add('hidden');
-      els.detailModal.classList.remove('flex');
-    }
-
-    // ---------- FOLDER MODAL ----------
-    const FOLDER_ITEMS = [
-      { label: 'Cek Raport', href: 'raport.html', icon: 'bar-chart-3', theme: 'icon-3d-sky' },
-      { label: 'Peta D.I', href: 'peta.html', icon: 'map-pin', theme: 'icon-3d-amber' },
-      { label: 'Jadwal Piket', href: 'home.html#weekStrip', icon: 'calendar-clock', theme: 'icon-3d-blue' },
-      { label: 'Profil Petugas', href: 'profile.html', icon: 'user-cog', theme: 'icon-3d-emerald' },
-    ];
-
-    function openFolderModal() {
-      els.folderGrid.innerHTML = FOLDER_ITEMS.map(item => `
-        <a href="${item.href}" class="flex flex-col items-center gap-2 no-underline group cursor-pointer">
-          <div class="action-icon-3d ${item.theme} group-hover:-translate-y-1">
-            <i data-lucide="${item.icon}"></i>
-          </div>
-          <span class="text-[11.5px] font-bold text-slate-800 text-center leading-tight">${item.label}</span>
-        </a>
-      `).join('');
-      if (window.lucide) lucide.createIcons();
-      els.folderModal.style.display = 'flex';
-    }
-
-    function closeFolderModal() {
-      els.folderModal.style.display = 'none';
-    }
-
-    // ---------- CLOCK ----------
-    function initClock() {
-      const timeEl = $('sidebarClock');
-      const dateEl = $('sidebarClockDate');
-      function update() {
-        const now = new Date();
-        timeEl.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        dateEl.textContent = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-      }
-      update();
-      setInterval(update, 1000);
-    }
-
-    // ---------- CALENDAR ----------
-    const DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-    const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    let anchorDate = new Date();
-    let selectedIso = toIsoDate(anchorDate);
-
-    function getStartOfWeek(d) {
-      const r = new Date(d);
-      r.setHours(0, 0, 0, 0);
-      r.setDate(r.getDate() - r.getDay());
-      return r;
-    }
-
-    function renderAgenda(dateObj) {
-      const iso = toIsoDate(dateObj);
-      const formatted = `${DAY_NAMES[dateObj.getDay()]}, ${dateObj.getDate()} ${MONTH_NAMES[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
-      els.selectedDateLabel.textContent = `Agenda • ${formatted}`;
-
-      const onDate = reports.filter(r => toIsoDate(r.tanggal || r.created_at) === iso);
-      const defaultAgenda = [
-        { time: '08:00', title: 'Inspeksi Saluran & Pintu Air', sub: 'Patok Lapangan • Dokumentasi Kamera 0%' },
-        { time: '14:00', title: 'Finalisasi Progres & Kirim Laporan', sub: 'Dokumentasi Kamera 50% & 100%' },
-      ];
-
-      const items = onDate.length > 0
-        ? onDate.map(r => ({
-            time: r.jam_mulai || formatJam(r.created_at),
-            title: `${r.metode_kerja === 'Giat Kerja' ? '⚡ ' : ''}${r.nama_saluran || r.jenis_pekerjaan || 'Laporan Lapangan'}`,
-            sub: `${r.daerah_irigasi || 'BBWS Brantas'} • Status: ${(r.status_verifikasi || r.status || 'menunggu').toUpperCase()}`,
-          }))
-        : defaultAgenda;
-
-      els.agendaList.innerHTML = items.map(item => `
-        <div class="agenda-item">
-          <span class="agenda-time tabular-nums">${escapeHtml(item.time)}</span>
-          <div>
-            <div class="agenda-title">${escapeHtml(item.title)}</div>
-            <div class="agenda-sub">${escapeHtml(item.sub)}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderWeek() {
-      const start = getStartOfWeek(anchorDate);
-      const mid = new Date(start);
-      mid.setDate(start.getDate() + 3);
-      els.monthLabel.textContent = `${MONTH_NAMES[mid.getMonth()]} ${mid.getFullYear()}`;
-
-      els.weekStrip.innerHTML = '';
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + i);
-        const iso = toIsoDate(d);
-        const isActive = iso === selectedIso;
-        const hasReport = reports.some(r => toIsoDate(r.tanggal || r.created_at) === iso);
-        const hasEvent = hasReport || iso === toIsoDate(new Date());
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `day-pill ${isActive ? 'active' : ''} ${hasEvent ? 'has-event' : ''}`;
-        btn.innerHTML = `
-          <span class="day-name">${DAY_NAMES[d.getDay()]}</span>
-          <span class="day-num tabular-nums">${d.getDate()}</span>
-          <span class="day-dot"></span>
-        `;
-        btn.addEventListener('click', () => {
-          selectedIso = iso;
-          renderWeek();
-          renderAgenda(d);
-        });
-        els.weekStrip.appendChild(btn);
-      }
-
-      const activeDate = new Date(`${selectedIso}T00:00:00`);
-      renderAgenda(isNaN(activeDate) ? new Date() : activeDate);
-    }
-
-    // ---------- SCROLL AUTO-HIDE NAV ----------
-    function initScrollAutoHide() {
+    function initScrollInteractions() {
       let lastScrollY = window.scrollY;
+      const nav = document.getElementById('bottomNav');
+      const header = document.getElementById('mobileHeader');
+      const largeTitle = document.getElementById('largeTitleBlock');
+      const collapseThreshold = 42;
+
       window.addEventListener('scroll', () => {
-        const currentY = window.scrollY;
-        if (currentY > lastScrollY && currentY > 56) {
-          els.bottomNav?.classList.add('hidden');
-          els.headerTitle?.classList.add('collapsed');
-        } else if (currentY < lastScrollY) {
-          els.bottomNav?.classList.remove('hidden');
-          els.headerTitle?.classList.remove('collapsed');
+        const currentY = Math.max(window.scrollY, 0);
+
+        if (currentY > collapseThreshold) {
+          header.classList.add('scrolled');
+          largeTitle.style.opacity = '0';
+          largeTitle.style.transform = 'translateY(-8px) scale(0.95)';
+        } else {
+          header.classList.remove('scrolled');
+          const progress = currentY / collapseThreshold;
+          largeTitle.style.opacity = String(1 - progress);
+          largeTitle.style.transform = `translateY(${-progress * 8}px) scale(${1 - progress * 0.05})`;
         }
-        lastScrollY = Math.max(currentY, 0);
+
+        if (currentY > lastScrollY && currentY > 70) {
+          nav.classList.add('collapsed');
+        } else if (currentY < lastScrollY - 12 || currentY <= 20) {
+          nav.classList.remove('collapsed');
+        }
+
+        lastScrollY = currentY;
       }, { passive: true });
+    }
+
+    function initStretchyHeader() {
+      const hero = document.getElementById('stretchyHero');
+      const heroImg = document.getElementById('heroPopoutImg');
+      let startY = 0;
+      let isPulling = false;
+
+      window.addEventListener('touchstart', (e) => {
+        if (window.scrollY <= 0) {
+          startY = e.touches[0].clientY;
+          isPulling = true;
+          hero.style.transition = 'none';
+          heroImg.style.transition = 'none';
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!isPulling || window.scrollY > 0) return;
+        const deltaY = e.touches[0].clientY - startY;
+        if (deltaY > 0) {
+          const stretch = Math.min(deltaY * 0.35, 85);
+          const scale = 1 + (stretch / 480);
+          hero.style.transform = `scaleY(${scale}) translateY(${stretch * 0.15}px)`;
+          heroImg.style.transform = `scale(${1 + stretch / 340}) translateY(${-stretch * 0.08}px)`;
+        }
+      }, { passive: true });
+
+      const resetStretch = () => {
+        if (!isPulling) return;
+        isPulling = false;
+        hero.style.transition = 'transform 0.45s cubic-bezier(0.32, 0.72, 0, 1)';
+        heroImg.style.transition = 'transform 0.45s cubic-bezier(0.32, 0.72, 0, 1)';
+        hero.style.transform = 'scaleY(1) translateY(0)';
+        heroImg.style.transform = 'scale(1) translateY(0)';
+      };
+
+      window.addEventListener('touchend', resetStretch, { passive: true });
+      window.addEventListener('touchcancel', resetStretch, { passive: true });
     }
   </script>
 </body>
