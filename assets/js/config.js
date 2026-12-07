@@ -12,9 +12,10 @@ export const APP = {
 // ------------------------------------------------------------
 // SUPABASE
 // ------------------------------------------------------------
+// Satu-satunya tempat URL & anon key. (Anon key memang publik; keamanan data ada di RLS Supabase.)
 export const SUPABASE = {
-  url: 'https://YOUR-PROJECT.supabase.co',   // ← ganti
-  anonKey: 'YOUR-ANON-KEY',                  // ← ganti
+  url: 'https://taxbhpyjzbetsmxyxzwd.supabase.co',
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRheGJocHlqemJldHNteHl4endkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjQ5MTQsImV4cCI6MjExMjIwMDkxNH0.dDZWXCIni1gvehgaQI4l4SJ9-2zTqKGEbJf9C48a3MQ',
 };
 
 // ------------------------------------------------------------
@@ -34,13 +35,14 @@ export const COLUMNS = {
     nama: 'nama',
     role: 'role',
     jabatan: 'jabatan',
+    ppk: 'ppk',                   // <-- Diperbaiki: sebelumnya ppk_op
     daerahIrigasi: 'daerah_irigasi',
     noHp: 'no_hp',
     wilayahKorsda: 'wilayah_korsda',
     kejuron: 'kejuron',
     pintuRuas: 'pintu_ruas',
-    fotoPegawai: 'foto_pegawai',   // ← FIX: tanpa _id
-    fotoApps: 'foto_apps',         // ← FIX: tanpa _id
+    fotoPegawai: 'foto_pegawai',
+    fotoApps: 'foto_apps',
     authId: 'auth_id',
     aktif: 'aktif',
   },
@@ -80,7 +82,7 @@ export const DAFTAR_DI = [
 // ------------------------------------------------------------
 export const GAS = {
   uploadUrl: 'https://script.google.com/macros/s/AKfycbwtrtqcocpYEFq1IK0arNzj0WHw5w8jSf7XJqMyAPHVt6c5XJ4uJaVF-yNrh3ekMfiwgQ/exec',
-  // shared secret — harus sama dengan yang dicek di GAS
+  // PERHATIAN: nilai di JS browser BUKAN rahasia. Jangan dianggap sebagai pengaman.
   sharedSecret: 'BBWS-BRANTAS-2025',
   timeoutMs: 30000,
   maxRetries: 3,
