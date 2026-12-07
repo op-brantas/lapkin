@@ -2,6 +2,7 @@
 // ui.js — Toast, modal, confirm, loading (ganti alert/confirm)
 // ============================================================
 import { UI } from './config.js';
+import { escapeHtml } from './format.js';
 
 let toastTimer = null;
 let toastEl = null;
@@ -45,11 +46,11 @@ export function confirmDialog({ title, message, okText = 'Ya', cancelText = 'Bat
     overlay.className = 'ui-modal-overlay';
     overlay.innerHTML = `
       <div class="ui-modal-box">
-        <h3 class="ui-modal-title">${title}</h3>
-        <p class="ui-modal-message">${message}</p>
+        <h3 class="ui-modal-title">${escapeHtml(title)}</h3>
+        <p class="ui-modal-message">${escapeHtml(message)}</p>
         <div class="ui-modal-actions">
-          <button type="button" data-act="cancel" class="ui-btn ui-btn-ghost">${cancelText}</button>
-          <button type="button" data-act="ok" class="ui-btn ${danger ? 'ui-btn-danger' : 'ui-btn-primary'}">${okText}</button>
+          <button type="button" data-act="cancel" class="ui-btn ui-btn-ghost">${escapeHtml(cancelText)}</button>
+          <button type="button" data-act="ok" class="ui-btn ${danger ? 'ui-btn-danger' : 'ui-btn-primary'}">${escapeHtml(okText)}</button>
         </div>
       </div>`;
     document.body.appendChild(overlay);
@@ -99,7 +100,7 @@ export function errorState(container, message, onRetry) {
     <div class="ui-empty">
       <div class="ui-empty-icon">⚠️</div>
       <p class="ui-empty-title">Gagal memuat</p>
-      <p class="ui-empty-desc">${message}</p>
+      <p class="ui-empty-desc">${escapeHtml(message)}</p>
       ${onRetry ? `<button type="button" class="ui-btn ui-btn-primary ui-empty-retry">Coba Lagi</button>` : ''}
     </div>`;
   if (onRetry) {
