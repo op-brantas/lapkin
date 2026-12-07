@@ -1,10 +1,15 @@
 // assets/js/supabase.js
-const SUPABASE_URL = "https://vqaoaneeywmriqoyofgh.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_BLwR3z2RI5iNzJEWxBD-Dg_i1ExTU8e";
+
+// assets/js/supabase.js
+import { SUPABASE, GAS, STORAGE, PATHS } from './config.js';
+import { driveUrl } from './format.js';
+
+const SUPABASE_URL = "https://taxbhpyjzbetsmxyxzwd.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRheGJocHlqemJldHNteHl4endkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjQ5MTQsImV4cCI6MjExMjIwMDkxNH0.dDZWXCIni1gvehgaQI4l4SJ9-2zTqKGEbJf9C48a3MQ";
 const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwtrtqcocpYEFq1IK0arNzj0WHw5w8jSf7XJqMyAPHVt6c5XJ4uJaVF-yNrh3ekMfiwgQ/exec";
 
-const DEFAULT_PEGAWAI_IMG = "assets/img/pegawai.png";
-const LAST_PROFILE_CACHE_KEY = "bbws_last_valid_profile_v1";
+const DEFAULT_PEGAWAI_IMG = PATHS.pegawaiFallback;
+const LAST_PROFILE_CACHE_KEY = STORAGE.lastProfile;
 
 let supabaseClient = null;
 
@@ -18,40 +23,39 @@ export function initSupabase() {
   return null;
 }
 
+// Alias lama; logikanya satu sumber di format.js (driveUrl)
 export function getDriveImageUrl(fileId, fallback = DEFAULT_PEGAWAI_IMG) {
-  if (!fileId || String(fileId).trim() === "") return fallback;
-  const clean = String(fileId).trim();
-  if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("data:image/")) {
-    return clean;
-  }
-  return `https://lh3.googleusercontent.com/d/${clean}`;
+  return driveUrl(fileId, fallback);
 }
 
 // ==========================================
-// FUNGSI LOGIN (DIPERBAIKI)
+// FUNGSI LOGIN (BERSIH DARI DUPLIKASI)
 // ==========================================
 export async function login(idPetugas, password) {
   const client = initSupabase();
   if (!client) throw new Error("Supabase belum siap.");
 
-  // 1. Cari email asli berdasarkan ID Petugas di tabel users
+  // Paksa ID Petugas menjadi HURUF BESAR agar cocok dengan database
+  const cleanId = idPetugas.trim().toUpperCase();
+
+  // 1. Cari email asli berdasarkan ID Petugas
   const { data: userProfile } = await client
     .from("users")
     .select("email_apps")
-    .eq("id_petugas", idPetugas)
+    .eq("id_petugas", cleanId)
     .maybeSingle();
 
   let email = "";
 
-  // 2. Tentukan email yang akan dipakai untuk login
+  // 2. Tentukan email
   if (userProfile && userProfile.email_apps) {
     email = userProfile.email_apps;
   } else {
-    // Fallback jika email_apps kosong, gunakan format ID
-    email = idPetugas.toLowerCase().replace(/\s+/g, "") + "@bbws-brantas.go.id";
+    // Fallback jika tidak ketemu
+    email = cleanId.toLowerCase().replace(/\s+/g, "") + "@bbws-brantas.go.id";
   }
 
-  // 3. Proses Login ke Supabase Auth
+  // 3. Proses Login
   const { data, error } = await client.auth.signInWithPassword({
     email: email,
     password: password
@@ -59,7 +63,7 @@ export async function login(idPetugas, password) {
 
   if (error) throw error;
 
-  // 4. Ambil profil lengkap untuk session
+  // 4. Ambil profil lengkap
   const { data: profile, error: profError } = await client
     .from("users")
     .select("*")
@@ -69,7 +73,7 @@ export async function login(idPetugas, password) {
   if (profError) throw profError;
 
   // 5. Simpan session
-  localStorage.setItem("bbws_session", JSON.stringify({
+  localStorage.setItem(STORAGE.session, JSON.stringify({
     access_token: data.session?.access_token ?? null,
     refresh_token: data.session?.refresh_token ?? null,
     user: data.user,
@@ -152,7 +156,7 @@ export async function logout() {
   if (client) {
     await client.auth.signOut();
   }
-  localStorage.removeItem("bbws_session");
+  localStorage.removeItem(STORAGE.session);
   localStorage.removeItem(LAST_PROFILE_CACHE_KEY);
-  window.location.href = "index.html";
+  window.location.href = PATHS.login;
 }
